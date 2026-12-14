@@ -93,6 +93,19 @@ def test_findings(home, monkeypatch):
     assert "time zone" in rep.share() and "1 trip" in rep.share() and "laptop" in rep.share()
 
 
+def test_clones_and_worktrees_count_once(home):
+    src = make_repo(home / "code" / "app", history(), "https://github.com/sam/app")
+    subprocess.run(["git", "clone", "-q", str(src), str(home / "backup" / "app")], check=True, capture_output=True)
+    subprocess.run(["git", "-C", str(src), "worktree", "add", "-q", str(home / "code" / "app-wt")], check=True,
+                   capture_output=True)
+    repos = reveal.find_repos([home])
+    assert len(repos) == 3
+    me = reveal.my_identity(repos)
+    rep = reveal.analyze(repos, me)
+    assert len(rep.commits) == len(reveal.read_commits(src, me)) == 35  # history() minus the unconfigured "sam"
+    assert [(o, n) for _, o, _, _, n in rep.trips] == [(9.0, 4)]
+
+
 def test_freemail_and_noreply(home):
     make_repo(home / "a", [(ME, "sam.example@gmail.com", at(d, 10, 1)) for d in range(3)] +
               [(ME, "123+sam@users.noreply.github.com", at(d, 10, 1)) for d in range(5)])
