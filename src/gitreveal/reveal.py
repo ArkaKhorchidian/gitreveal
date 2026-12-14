@@ -174,9 +174,12 @@ def trips(commits: list[Commit], home: float, summer: bool = False,
 def analyze(repos: list[Path], me: set[str]) -> Report:
     commits: list[Commit] = []
     public = []
+    seen: set[str] = set()
     for r in repos:
         cs = read_commits(r, me)
-        commits += cs
+        # the same commit in a second clone, a fork or a worktree of the same repo is still one commit
+        commits += [c for c in cs if c.sha not in seen]
+        seen.update(c.sha for c in cs)
         if cs and PUBLIC_HOSTS.search(git(r, "remote", "-v")):
             public.append(r.name)
     rep = Report(commits, [r.name for r in repos], public, me)
