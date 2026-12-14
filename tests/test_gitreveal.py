@@ -161,6 +161,12 @@ def test_render_and_json(home, capsys):
     assert data["commits"] == len(rep.commits) and data["trips"][0]["offset"] == "UTC+09:00"
 
 
+def test_git_not_installed(home, monkeypatch, capsys):
+    monkeypatch.setenv("PATH", str(home / "empty-bin"))
+    assert cli.main([str(home)]) == 2
+    assert "needs git" in capsys.readouterr().out
+
+
 def test_no_identity(home, monkeypatch):
     (home / ".gitconfig").write_text("")
     make_repo(home / "r", [("X", "x@y.org", at(1, 1, 0))])
