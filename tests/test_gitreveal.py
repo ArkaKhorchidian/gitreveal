@@ -118,6 +118,19 @@ def test_find_repos_skips_junk(home):
     assert [p.name for p in reveal.find_repos([home])] == ["a"]
 
 
+def test_find_repos_survives_unreadable_folders(home, monkeypatch):
+    make_repo(home / "code" / "a", [])
+    (home / "Desktop").mkdir()  # e.g. a macOS folder the terminal has no permission for
+    real_exists = Path.exists
+
+    def exists(self, *a, **k):
+        if "Desktop" in self.parts:
+            raise PermissionError(1, "Operation not permitted", str(self))
+        return real_exists(self, *a, **k)
+    monkeypatch.setattr(Path, "exists", exists)
+    assert [p.name for p in reveal.find_repos([home])] == ["a"]
+
+
 def test_render_and_json(home, capsys):
     make_repo(home / "code" / "app", history(), "https://github.com/sam/app")
     c = Console(width=120, record=True, file=io.StringIO())
