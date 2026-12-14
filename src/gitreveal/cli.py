@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import shutil
 import sys
 from pathlib import Path
 
@@ -85,6 +86,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("-V", "--version", action="version", version=f"gitreveal {__version__}")
     a = ap.parse_args(argv)
     console = Console(stderr=a.json, highlight=False)
+    if not shutil.which("git"):
+        console.print("[red]gitreveal needs git, and it isn't installed (or isn't on your PATH).[/]")
+        return 2
     roots = a.folders or [Path.home()]
     with console.status("Looking for your repos…"):
         repos = find_repos(roots, a.depth)
