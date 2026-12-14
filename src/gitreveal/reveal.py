@@ -14,7 +14,8 @@ from pathlib import Path
 
 NOREPLY = re.compile(r"@users\.noreply\.github\.com$|@noreply\.gitlab\.com$|noreply", re.I)
 MACHINE = re.compile(r"\(none\)$|@([\w-]+)\.(local|lan|home|localdomain|internal)$|@(?:[\w-]+-)?(mbp|macbook|imac|laptop|desktop|"
-                     r"pc|thinkpad|ubuntu|debian|fedora|arch|raspberrypi|DESKTOP-[A-Z0-9]+)[\w.-]*$", re.I)
+                     r"pc|thinkpad|ubuntu|debian|fedora|arch|raspberrypi|DESKTOP-[A-Z0-9]+)[\w-]*$", re.I)
+# (a bare host name only: with a dot after it, "debian" or "arch" is the start of a real domain like debian.org)
 FREEMAIL = {"gmail.com", "googlemail.com", "outlook.com", "hotmail.com", "live.com", "yahoo.com", "icloud.com",
             "me.com", "mac.com", "proton.me", "protonmail.com", "pm.me", "aol.com", "gmx.com", "gmx.de", "fastmail.com",
             "hey.com", "yandex.ru", "qq.com", "163.com", "mail.com", "zoho.com"}
