@@ -265,8 +265,14 @@ def find_repos(roots: list[Path], max_depth: int = 5) -> list[Path]:
     found: list[Path] = []
     seen: set[Path] = set()
 
+    def is_repo(d: Path) -> bool:
+        try:
+            return (d / ".git").exists()
+        except OSError:  # a folder we may list but not look inside (macOS privacy prompts, other users' files)
+            return False
+
     def walk(d: Path, depth: int) -> None:
-        if (d / ".git").exists():
+        if is_repo(d):
             r = d.resolve()
             if r not in seen:
                 seen.add(r)
