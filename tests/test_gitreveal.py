@@ -116,6 +116,24 @@ def test_freemail_and_noreply(home):
     assert "Berlin" in next(f.detail for f in rep.findings if "live in" in f.title)
 
 
+@pytest.mark.parametrize("email", ["sam@sams-macbook-pro.local", "sam@sam-ThinkPad-X1", "sam@DESKTOP-4F2K9QZ",
+                                   "pi@raspberrypi", "sam@ubuntu", "sam@sams-mbp", "sam@box.(none)"])
+def test_machine_addresses(email):
+    assert reveal.MACHINE.search(email)
+
+
+@pytest.mark.parametrize("email", ["sam@debian.org", "sam@fedoraproject.org", "sam@ubuntu.com", "sam@archive.org",
+                                   "sam@archlinux.org", "sam@pcworld.com", "sam@desktopmetal.com"])
+def test_real_domains_are_not_machine_names(email):
+    assert not reveal.MACHINE.search(email)
+
+
+def test_project_email_is_not_a_laptop_name(home):
+    make_repo(home / "a", [(ME, "sam@debian.org", at(d, 10, 1)) for d in range(3)])
+    titles = [f.title for f in reveal.analyze([home / "a"], {ME.lower()}).findings]
+    assert "Your laptop's name is in your commits" not in titles and "A work email is in 3 commits" in titles
+
+
 def test_home_zone():
     assert reveal.home_zone(Counter({-5: 40, -4: 50, 9: 4})) == (-5, 90, True)
     assert reveal.home_zone(Counter({5.5: 30})) == (5.5, 30, False)
